@@ -1058,7 +1058,7 @@ async def _find_related_text_unit_from_relationships(
 
     return all_text_units
 
-
+#@profile
 async def hyper_query(
     query,
     knowledge_hypergraph_inst: BaseHypergraphStorage,
@@ -1128,10 +1128,17 @@ async def hyper_query(
             text_chunks_db,
             query_param,
         )
+        # print(f"{relation_context=}")
     """
         combine the information from the local_query and global_query,
         so that we can have the final retrieval information.
     """
+    #print(relation_keywords,
+    #    knowledge_hypergraph_inst,
+    #    entities_vdb,
+    #    relationships_vdb,
+    #    text_chunks_db,
+    #    query_param,)
     context = combine_contexts(relation_context.get("context"), entity_context.get("context"))
 
     contextJson = {

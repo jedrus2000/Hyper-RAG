@@ -30,12 +30,12 @@ from .utils import compute_args_hash, wrap_embedding_func_with_attrs
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
-
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=4, max=10),
     retry=retry_if_exception_type((RateLimitError, APIConnectionError, Timeout)),
 )
+#@profile
 async def openai_complete_if_cache(
     model,
     prompt,
@@ -49,7 +49,7 @@ async def openai_complete_if_cache(
         os.environ["OPENAI_API_KEY"] = api_key
 
     openai_async_client = (
-        AsyncOpenAI() if base_url is None else AsyncOpenAI(base_url=base_url)
+        AsyncOpenAI() if not base_url else AsyncOpenAI(base_url=base_url)
     )
     hashing_kv: BaseKVStorage = kwargs.pop("hashing_kv", None)
     messages = []
@@ -278,7 +278,7 @@ async def openai_embedding(
         os.environ["OPENAI_API_KEY"] = api_key
 
     openai_async_client = (
-        AsyncOpenAI() if base_url is None else AsyncOpenAI(base_url=base_url)
+        AsyncOpenAI() if not base_url else AsyncOpenAI(base_url=base_url)
     )
     response = await openai_async_client.embeddings.create(
         model=model, input=texts, encoding_format="float"
@@ -457,8 +457,9 @@ class Model(BaseModel):
 
 class MultiModel:
     """
-    Distributes the load across multiple language models. Useful for circumventing low rate limits with certain api providers especially if you are on the free tier.
-    Could also be used for spliting across diffrent models or providers.
+    Distributes the load across multiple language models. Useful for circumventing low rate limits with certain
+    api providers especially if you are on the free tier.
+    Could also be used for splitting across different models or providers.
 
     Attributes:
         models (List[Model]): A list of language models to be used.

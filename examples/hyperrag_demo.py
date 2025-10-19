@@ -12,11 +12,14 @@ from hyperrag.llm import openai_embedding, openai_complete_if_cache
 
 from my_config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 from my_config import EMB_API_KEY, EMB_BASE_URL, EMB_MODEL, EMB_DIM
-
+#from pyinstrument import Profiler
 
 async def llm_model_func(
     prompt, system_prompt=None, history_messages=[], **kwargs
 ) -> str:
+    max_tokens = kwargs.pop("max_tokens", None)
+    if max_tokens:
+        kwargs["max_completion_tokens"] = max_tokens
     return await openai_complete_if_cache(
         LLM_MODEL,
         prompt,
@@ -51,7 +54,9 @@ def insert_texts_with_retry(rag, texts, retries=3, delay=5):
 
 
 if __name__ == "__main__":
-    data_name = "mock"
+    #profiler = Profiler()
+    #profiler.start()
+    data_name = "ochrona_zwierzat"
     WORKING_DIR = Path("caches") / data_name
     WORKING_DIR.mkdir(parents=True, exist_ok=True)
     rag = HyperRAG(
@@ -63,43 +68,58 @@ if __name__ == "__main__":
     )
 
     # read the text file
-    mock_data_file_path = Path("examples/mock_data.txt")
+    """
+    mock_data_file_path = Path("examples/akwa.md")
     with open(mock_data_file_path, "r", encoding="utf-8") as file:
         texts = file.read()
 
     # Insert the text into the RAG
     insert_texts_with_retry(rag, texts)
-
+    """
+    q = """
+    Na podstawie przepisów prawnych które znasz, opisz dokładnie jak powinien wyglądać proces rejestracji przez przedsiębiorcę enklawy akwakultury.
+    Podaj na podstawie jakich przepisów prawnych opracowałeś odpowiedź.
+    Odpowiedz po polsku.
+    """
     # Perform different types of queries and handle potential errors
+    """
     try:
         print("\n\n\nPerforming Naive RAG...")
         print(
             rag.query(
-                "What are the top themes in this story?", 
+                q,
                 param=QueryParam(mode="naive")
             )
         )
     except Exception as e:
         print(f"Error performing naive-rag search: {e}")
-
+    """
     try:
         print("\n\n\nPerforming Hyper-RAG...")
         print(
             rag.query(
-                "What are the top themes in this story?", 
+                q,
                 param=QueryParam(mode="hyper")
             )
         )
     except Exception as e:
         print(f"Error performing hyper-rag search: {e}")
+        import traceback
+        exc_type, exc_val, exc_tb = sys.exc_info()
+        traceback.print_exception(exc_type, exc_val, exc_tb)
 
+    """
     try:
         print("\n\n\nPerforming Hyper-RAG-Lite...")
         print(
             rag.query(
-                "What are the top themes in this story?",
+                q,
                 param=QueryParam(mode="hyper-lite"),
             )
         )
     except Exception as e:
         print(f"Error performing hyper-rag-lite search: {e}")
+    """
+
+    #profiler.stop()
+    #profiler.write_html(WORKING_DIR / "profiler.html", timeline=True, show_all=True)
